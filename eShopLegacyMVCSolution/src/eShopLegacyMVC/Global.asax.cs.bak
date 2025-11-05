@@ -1,4 +1,4 @@
-﻿using Autofac;
+using Autofac;
 using Autofac.Integration.Mvc;
 using Autofac.Integration.WebApi;
 using eShopLegacyMVC.Models;
@@ -10,17 +10,21 @@ using System.Configuration;
 using System.Data.Entity;
 using System.Diagnostics;
 using System.Reflection;
-using System.Web;
 using System.Web.Http;
-using System.Web.Mvc;
 using System.Web.Optimization;
-using System.Web.Routing;
+using Microsoft.AspNetCore.Mvc;
+
+using Microsoft.AspNetCore.Routing;
+
+using Microsoft.AspNetCore.Http;
+
+using System.Threading.Tasks;
+
 
 namespace eShopLegacyMVC
 {
-    public class MvcApplication : HttpApplication
-    {
-        private static readonly ILog _log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+    public class MvcApplication     {
+RequestDelegate _next = null;        private static readonly ILog _log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
 
         IContainer container;
 
@@ -40,8 +44,10 @@ namespace eShopLegacyMVC
         /// </summary>
         protected void Session_Start(Object sender, EventArgs e)
         {
-            HttpContext.Current.Session["MachineName"] = Environment.MachineName;
-            HttpContext.Current.Session["SessionStartTime"] = DateTime.Now;
+            /* Added by CTA: TODO: Replace HttpContext.Current with dependency injection pattern using IHttpContextAccessor. */
+HttpContext.Current.Session["MachineName"] = Environment.MachineName;
+            /* Added by CTA: TODO: Replace HttpContext.Current with dependency injection pattern using IHttpContextAccessor. */
+HttpContext.Current.Session["SessionStartTime"] = DateTime.Now;
         }
 
         protected void Application_BeginRequest(object sender, EventArgs e)
@@ -71,7 +77,8 @@ namespace eShopLegacyMVC
             var container = builder.Build();
 
             // set mvc resolver
-            DependencyResolver.SetResolver(new AutofacDependencyResolver(container));
+            /* Added by CTA: This method is not supported. Use the startup class to register dependency containers */
+DependencyResolver.SetResolver(new AutofacDependencyResolver(container));
 
             // set webapi resolver
             var resolver = new AutofacWebApiDependencyResolver(container);
@@ -89,7 +96,7 @@ namespace eShopLegacyMVC
                 Database.SetInitializer<CatalogDBContext>(container.Resolve<CatalogDBInitializer>());
             }
         }
-
+publicMvcApplication(RequestDelegatenext){}
     }
 
     public class ActivityIdHelper
@@ -109,7 +116,9 @@ namespace eShopLegacyMVC
     {
         public override string ToString()
         {
-            return HttpContext.Current?.Request?.RawUrl + ", " + HttpContext.Current?.Request?.UserAgent;
+            return /* Added by CTA: TODO: Replace HttpContext.Current with dependency injection pattern using IHttpContextAccessor. */
+HttpContext.Current?.Request?.RawUrl + ", " + /* Added by CTA: TODO: Replace HttpContext.Current with dependency injection pattern using IHttpContextAccessor. */
+HttpContext.Current?.Request?.UserAgent;
         }
     }
 }
